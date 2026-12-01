@@ -1140,7 +1140,7 @@ function computeWork(now){
   const nowTs = now.getTime();
   const link = busLink(); const isLinked = linked();
   const board = towardBoard(effB(), effA(), nowTs);
-  const trains = board.filter(t=>t.depTs>=nowTs && t.stops).slice(0,3).map(t=>({
+  const trains = board.filter(t=>t.depTs>=nowTs && t.stops).slice(0,6).map(t=>({
     depTs:t.depTs, dest:t.dest, type:t.type||null, arrATs: arrAtA(t), cat: catAtA(t)
   }));
   const back = isLinked ? collect(DATA[link.backKey], nowTs, (e,d,base,i,arr)=>({ depTs:base+parseMin(e)*MIN, isLastOfDay:(i===arr.length-1), sameDay:(midnightTs(d)===midnightTs(new Date(nowTs))), routes:busRoutesFor(link.backKey, e), offs:busOffsOf(e) })) : [];
