@@ -347,7 +347,7 @@
   <div id="boardView">
     <div id="board"></div>
     <footer>
-      静的時刻表（西武バス / 西武鉄道 / 東京メトロ）に基づく表示。非アンカー駅の発車標は西武池袋線＋有楽町線の路線モデルで生成（アンカー駅は実測時刻表）。矢印＝到着後に物理的に最初に接続できる便。青緑の「推奨」は直通優先＋乗換は15分以上早く着く場合のみ採用するルールで別に算出し、両者を分けて表示します。ODPTキーを設定すると、西武と東京メトロの運行情報（遅延）が上部に表示されます。時刻は端末の時計基準で、すべてブラウザ内で計算します。
+      静的時刻表（西武バス / 西武鉄道 / 東京メトロ）に基づく表示。非アンカー駅の発車標は西武池袋線＋有楽町線の路線モデルで生成（アンカー駅は実測時刻表）。矢印＝到着後に物理的に最初に接続できる便。青緑の「推奨」は直通優先＋乗換は15分以上早く着く場合のみ採用するルールで別に算出し、両者を分けて表示します。ODPTキーを設定すると、西武・東京メトロ・都営大江戸線の運行情報（遅延）が上部に表示されます。時刻は端末の時計基準で、すべてブラウザ内で計算します。
     </footer>
   </div>
 
@@ -374,7 +374,7 @@
     <div class="field">
       <label for="inKey">ODPT コンシューマーキー（任意）</label>
       <input type="text" id="inKey" autocomplete="off" placeholder="未設定のときは静的時刻表のみ使用" />
-      <div class="hint">設定すると西武鉄道と東京メトロの遅延情報を取得します。取得に失敗したときは自動で静的時刻表のみに切り替わります。申請方法は「使い方」を参照。</div>
+      <div class="hint">設定すると西武鉄道・東京メトロ・都営大江戸線の遅延情報を取得します。取得に失敗したときは自動で静的時刻表のみに切り替わります。申請方法は「使い方」を参照。</div>
     </div>
     <button class="act" id="btnSaveSettings" type="button">保存して戻る</button>
     <button class="sub" id="btnResetSettings" type="button">初期設定に戻す（庁舎前／保谷／市ヶ谷）</button>
@@ -399,7 +399,7 @@
       <li>ログイン後、コンシューマーキー（Consumer Key）を発行します。</li>
       <li>このページの「設定」を開き、キーを「ODPT コンシューマーキー」欄に貼り付けて保存します。</li>
     </ol>
-    <p>キーを設定すると、西武鉄道か東京メトロに遅延が出たときだけ画面上部に赤いバナーが表示されます。キーがなくても全機能を使えます（遅延情報が出ないだけです）。ネットワークのない場所でも時刻表表示は通常どおり動きます。</p>
+    <p>キーを設定すると、西武鉄道・東京メトロ・都営大江戸線に遅延が出たときだけ画面上部に赤いバナーが表示されます。キーがなくても全機能を使えます（遅延情報が出ないだけです）。ネットワークのない場所でも時刻表表示は通常どおり動きます。</p>
     <button class="act" id="btnBackFromGuide" type="button">戻る</button>
   </section>
 </main></div>
@@ -1536,9 +1536,9 @@ applyScreenFit();
 /* ===== ODPT 延误信息（可选・失败时静默） ===== */
 async function fetchDelays(){
   const key = (settings.odptKey||"").trim(); if(!key) return;
-  const ops = [["odpt.Operator:Seibu","西武鉄道"],["odpt.Operator:TokyoMetro","東京メトロ"]];
+  const ops = [["odpt.Operator:Seibu","西武鉄道",null],["odpt.Operator:TokyoMetro","東京メトロ",null],["odpt.Operator:Toei","都営地下鉄","Oedo"]];
   const msgs = [];
-  for(const [op,label] of ops){
+  for(const [op,label,filter] of ops){
     try{
       const url = "https://api.odpt.org/api/v4/odpt:TrainInformation?odpt:operator="+encodeURIComponent(op)+"&acl:consumerKey="+encodeURIComponent(key);
       const res = await fetch(url); if(!res.ok) continue;
@@ -1552,8 +1552,10 @@ async function fetchDelays(){
         if(!hasInfo) continue;
         let line = label;
         const rw = it["odpt:railway"]||"";
+        if(filter && rw.indexOf(filter)===-1) continue;
         if(rw.indexOf("Ikebukuro")>=0) line = "西武池袋線";
         else if(rw.indexOf("Yurakucho")>=0) line = "有楽町線";
+        else if(rw.indexOf("Oedo")>=0) line = "大江戸線";
         else if(rw.indexOf("Seibu")>=0) line = "西武線";
         msgs.push(line + (delay>0 ? " 遅延約"+Math.round(delay/60)+"分" : "") + (txt ? " — "+txt : ""));
       }
