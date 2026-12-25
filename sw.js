@@ -1,5 +1,5 @@
 /* MobilityInformation service worker: network-first, cache fallback (offline + PWA installability). */
-const CACHE = "mi-cache-v3";
+const CACHE = "mi-cache-v4";
 self.addEventListener("install", (e) => { self.skipWaiting(); });
 self.addEventListener("activate", (e) => {
   e.waitUntil(
